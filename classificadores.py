@@ -32,18 +32,8 @@ if csv_files:
     # Identificar colunas numéricas (features)
     numeric_cols = df_clean.select_dtypes(include=[np.number]).columns.tolist()
     
-    # Tentar identificar a coluna alvo (happiness score ou similar)
-    # Se houver uma coluna de score, vamos categorizá-la
-    target_candidates = ['Happiness Score', 'Ladder score', 'Score', 'happiness_score', 'score']
-    target_col = None
-    for col in target_candidates:
-        if col in df_clean.columns:
-            target_col = col
-            break
-    
-    # Se não encontrar, usar a primeira coluna numérica como target (categorizada)
-    if target_col is None and len(numeric_cols) > 0:
-        target_col = numeric_cols[0]
+    # Usar 'Ladder score' diretamente como coluna alvo
+    target_col = "Ladder score"
     
     # Remover a coluna alvo das features
     if target_col in numeric_cols:
@@ -63,22 +53,11 @@ if csv_files:
         y_continuous = df_clean[target_col]
         # Criar categorias baseadas em quartis
         y = pd.qcut(y_continuous, q=3, labels=['Baixo', 'Médio', 'Alto'], duplicates='drop')
-    else:
-        # Se não houver target, usar a primeira coluna numérica categorizada
-        y_continuous = X.iloc[:, 0]
-        X = X.iloc[:, 1:]
-        y = pd.qcut(y_continuous, q=3, labels=['Baixo', 'Médio', 'Alto'], duplicates='drop')
     
     # Remover linhas com valores NaN
     mask = ~(X.isna().any(axis=1) | y.isna())
     X = X[mask]
     y = y[mask]
-    
-    # Codificar labels se necessário
-    if y.dtype == 'object' or y.dtype.name == 'category':
-        le = LabelEncoder()
-        y = le.fit_transform(y)
-        print(f"\nClasses: {le.classes_}")
     
     print(f"\nShape dos dados: X={X.shape}, y={y.shape}")
     print(f"Features utilizadas: {list(X.columns)}")
